@@ -20,7 +20,7 @@ const Navbar = () => {
       <div className="container-custom">
         <div className="flex justify-between items-center h-16">
           <Link to="/" className="text-2xl font-bold text-blue-600">
-            Social<span className="text-gray-800">Platform</span>
+            VRX
           </Link>
 
           {isAuthenticated ? (
