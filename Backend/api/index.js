@@ -61,6 +61,7 @@ try {
   app.use('/api/votes', require('../routes/votes'));
   app.use('/api/comments', require('../routes/comments'));
   app.use('/api/notifications', require('../routes/notifications'));
+  app.use('/api/follow', require('../routes/follow'));
   console.log('✅ Routes loaded successfully');
 } catch (error) {
   console.error('❌ Error loading routes:', error.message);

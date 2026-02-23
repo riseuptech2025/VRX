@@ -12,7 +12,13 @@ const notificationSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['welcome', 'like', 'comment', 'vote', 'reply', 'share'],
+    enum: [
+      'welcome', 'like', 'comment', 'vote', 'reply', 'share',
+      // NEW: Follow notification types
+      'follow', 
+      'follow_request', 
+      'follow_request_accepted'
+    ],
     required: true
   },
   post: {

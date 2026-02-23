@@ -10,25 +10,40 @@ const Settings = () => {
     emailNotifications: true,
     likeNotifications: true,
     commentNotifications: true,
-    voteNotifications: true
+    voteNotifications: true,
+    followNotifications: true
   });
   const [privacySettings, setPrivacySettings] = useState({
     showEmail: false,
-    showContact: false
+    showContact: false,
+    privateAccount: false
   });
   const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(true);
+
+  // Safely get user ID
+  const userId = user?._id || user?.id;
 
   useEffect(() => {
-    fetchSettings();
-  }, []);
+    if (userId) {
+      fetchSettings();
+    } else {
+      setFetching(false);
+    }
+  }, [userId]);
 
   const fetchSettings = async () => {
+    if (!userId) return;
+    
     try {
-      const response = await axios.get(`/users/${user.id}`);
+      const response = await axios.get(`/users/${userId}`);
       setNotificationSettings(response.data.user.notificationSettings || notificationSettings);
       setPrivacySettings(response.data.user.privacySettings || privacySettings);
     } catch (error) {
       console.error('Failed to fetch settings:', error);
+      toast.error('Failed to load settings');
+    } finally {
+      setFetching(false);
     }
   };
 
@@ -56,6 +71,10 @@ const Settings = () => {
     }
   };
 
+  const handleLogout = () => {
+    logout();
+  };
+
   const handleDeleteAccount = async () => {
     if (window.confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
       try {
@@ -67,6 +86,14 @@ const Settings = () => {
       }
     }
   };
+
+  if (fetching) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="container-custom py-6">
@@ -194,6 +221,26 @@ const Settings = () => {
                         <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                       </label>
                     </div>
+
+                    {/* Follow Notifications */}
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-gray-700">Follows</p>
+                        <p className="text-sm text-gray-500">Get notified when someone follows you</p>
+                      </div>
+                      <label className="relative inline-flex items-center cursor-pointer">
+                        <input
+                          type="checkbox"
+                          className="sr-only peer"
+                          checked={notificationSettings.followNotifications}
+                          onChange={(e) => setNotificationSettings({
+                            ...notificationSettings,
+                            followNotifications: e.target.checked
+                          })}
+                        />
+                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                      </label>
+                    </div>
                   </div>
 
                   <button
@@ -214,6 +261,28 @@ const Settings = () => {
                     Privacy Settings
                   </h3>
                   <div className="space-y-4">
+                    {/* Private Account Toggle */}
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-gray-700">Private Account</p>
+                        <p className="text-sm text-gray-500">
+                          When your account is private, only approved followers can see your posts
+                        </p>
+                      </div>
+                      <label className="relative inline-flex items-center cursor-pointer">
+                        <input
+                          type="checkbox"
+                          className="sr-only peer"
+                          checked={privacySettings.privateAccount}
+                          onChange={(e) => setPrivacySettings({
+                            ...privacySettings,
+                            privateAccount: e.target.checked
+                          })}
+                        />
+                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                      </label>
+                    </div>
+
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="font-medium text-gray-700">Show Email</p>
@@ -273,11 +342,11 @@ const Settings = () => {
                   <div className="bg-gray-50 rounded-lg p-4 space-y-3">
                     <div>
                       <p className="text-sm text-gray-600">Full Name</p>
-                      <p className="font-medium">{user?.fullName}</p>
+                      <p className="font-medium">{user?.fullName || 'N/A'}</p>
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Email</p>
-                      <p className="font-medium">{user?.email}</p>
+                      <p className="font-medium">{user?.email || 'N/A'}</p>
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Account Created</p>
@@ -292,6 +361,30 @@ const Settings = () => {
                   </div>
                 </div>
 
+                {/* Logout Button Section */}
+                <div>
+                  <h3 className="text-lg font-medium text-gray-900 mb-4">
+                    Session
+                  </h3>
+                  <div className="bg-blue-50 rounded-lg p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-blue-700">Logout</p>
+                        <p className="text-sm text-blue-600">
+                          End your current session and logout from your account
+                        </p>
+                      </div>
+                      <button
+                        onClick={handleLogout}
+                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                      >
+                        Logout
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Danger Zone */}
                 <div>
                   <h3 className="text-lg font-medium text-red-600 mb-4">
                     Danger Zone

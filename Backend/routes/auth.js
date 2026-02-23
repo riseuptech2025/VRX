@@ -153,7 +153,10 @@ router.post('/verify-otp', [
         contactNumber: tempUser.contactNumber,
         dateOfBirth: tempUser.dateOfBirth,
         password: tempUser.password,
-        isEmailVerified: true
+        isEmailVerified: true,
+        privacySettings: {
+        privateAccount: false // default to public
+  }
       });
 
       // Save user - this triggers pre-save middleware

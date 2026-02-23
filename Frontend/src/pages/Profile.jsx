@@ -3,6 +3,8 @@ import { useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from '../utils/axios';
 import PostCard from '../components/Posts/PostCard';
+import FollowButton from '../components/Follow/FollowButton';
+import FollowList from '../components/Follow/FollowList';
 import toast from 'react-hot-toast';
 
 const Profile = () => {
@@ -12,6 +14,8 @@ const Profile = () => {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
+  const [showFollowers, setShowFollowers] = useState(false);
+  const [showFollowing, setShowFollowing] = useState(false);
   const [editForm, setEditForm] = useState({
     fullName: '',
     bio: '',
@@ -60,6 +64,16 @@ const Profile = () => {
     );
   };
 
+  const handleFollowChange = (data) => {
+    // Update follower/following counts
+    setProfile(prev => ({
+      ...prev,
+      followerCount: data.followerCount,
+      followingCount: data.followingCount,
+      isFollowing: data.isFollowing
+    }));
+  };
+
   if (loading) {
     return (
       <div className="flex justify-center items-center min-h-screen">
@@ -103,30 +117,50 @@ const Profile = () => {
                 </div>
               </div>
               
-              {isOwnProfile && !isEditing && (
+              {isOwnProfile ? (
                 <button
                   onClick={() => setIsEditing(true)}
                   className="mt-4 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition"
                 >
                   Edit Profile
                 </button>
+              ) : (
+                <div className="mt-4">
+                  <FollowButton
+                    userId={userId}
+                    onFollowChange={handleFollowChange}
+                  />
+                </div>
               )}
             </div>
 
+            {/* Bio */}
             {profile.bio && (
               <p className="mt-4 text-gray-700">{profile.bio}</p>
             )}
 
-            {/* Profile Stats */}
+            {/* Profile Stats - Clickable */}
             <div className="flex space-x-6 mt-6 pt-6 border-t">
               <div>
                 <span className="text-2xl font-bold text-gray-900">{profile.postCount || 0}</span>
                 <span className="text-gray-600 ml-2">Posts</span>
               </div>
-              <div>
-                <span className="text-2xl font-bold text-gray-900">{profile.votesParticipated || 0}</span>
-                <span className="text-gray-600 ml-2">Votes</span>
-              </div>
+              
+              <button
+                onClick={() => setShowFollowers(true)}
+                className="text-left hover:text-blue-600 transition"
+              >
+                <span className="text-2xl font-bold text-gray-900">{profile.followerCount || 0}</span>
+                <span className="text-gray-600 ml-2">Followers</span>
+              </button>
+              
+              <button
+                onClick={() => setShowFollowing(true)}
+                className="text-left hover:text-blue-600 transition"
+              >
+                <span className="text-2xl font-bold text-gray-900">{profile.followingCount || 0}</span>
+                <span className="text-gray-600 ml-2">Following</span>
+              </button>
             </div>
 
             {/* Contact Info (if visible) */}
@@ -153,81 +187,121 @@ const Profile = () => {
           </div>
         </div>
 
-        {/* Edit Profile Modal */}
-        {isEditing && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl p-6 max-w-md w-full mx-4">
-              <h2 className="text-xl font-bold mb-4">Edit Profile</h2>
-              
-              <form onSubmit={handleEditSubmit}>
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Full Name
-                    </label>
-                    <input
-                      type="text"
-                      value={editForm.fullName}
-                      onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })}
-                      className="input-field"
-                    />
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Bio
-                    </label>
-                    <textarea
-                      value={editForm.bio}
-                      onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
-                      className="input-field"
-                      rows="3"
-                      maxLength="500"
-                    />
-                  </div>
-                  
-                  <div className="flex space-x-3 pt-4">
-                    <button
-                      type="submit"
-                      className="flex-1 btn-primary"
-                    >
-                      Save Changes
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsEditing(false)}
-                      className="flex-1 btn-secondary"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
+        {/* Private Account Notice */}
+        {profile.isPrivate && !profile.isFollowing && !isOwnProfile && (
+          <div className="bg-white rounded-xl shadow-sm p-8 text-center mb-6">
+            <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">This account is private</h3>
+            <p className="text-gray-600 mb-4">Follow this account to see their posts</p>
+            <FollowButton userId={userId} onFollowChange={handleFollowChange} />
           </div>
         )}
 
         {/* User's Posts */}
-        <div className="mt-6">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Posts</h2>
-          
-          {posts.length > 0 ? (
-            <div className="space-y-4">
-              {posts.map(post => (
-                <PostCard
-                  key={post._id}
-                  post={post}
-                  onUpdate={handlePostUpdate}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="bg-white rounded-xl shadow-sm p-8 text-center">
-              <p className="text-gray-600">No posts yet</p>
-            </div>
-          )}
-        </div>
+        {(!profile.isPrivate || profile.isFollowing || isOwnProfile) && (
+          <div className="mt-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">Posts</h2>
+            
+            {posts.length > 0 ? (
+              <div className="space-y-4">
+                {posts.map(post => (
+                  <PostCard
+                    key={post._id}
+                    post={post}
+                    onUpdate={handlePostUpdate}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="bg-white rounded-xl shadow-sm p-8 text-center">
+                <p className="text-gray-600">No posts yet</p>
+              </div>
+            )}
+          </div>
+        )}
       </div>
+
+      {/* Followers Modal */}
+      {showFollowers && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="w-full max-w-md mx-4">
+            <FollowList
+              userId={userId}
+              type="followers"
+              onClose={() => setShowFollowers(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Following Modal */}
+      {showFollowing && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="w-full max-w-md mx-4">
+            <FollowList
+              userId={userId}
+              type="following"
+              onClose={() => setShowFollowing(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Edit Profile Modal */}
+      {isEditing && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+            <h2 className="text-xl font-bold mb-4">Edit Profile</h2>
+            
+            <form onSubmit={handleEditSubmit}>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    value={editForm.fullName}
+                    onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Bio
+                  </label>
+                  <textarea
+                    value={editForm.bio}
+                    onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
+                    className="input-field"
+                    rows="3"
+                    maxLength="500"
+                  />
+                </div>
+                
+                <div className="flex space-x-3 pt-4">
+                  <button
+                    type="submit"
+                    className="flex-1 btn-primary"
+                  >
+                    Save Changes
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsEditing(false)}
+                    className="flex-1 btn-secondary"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

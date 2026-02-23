@@ -6,6 +6,7 @@ const User = require('../models/User');
 const Post = require('../models/Post');
 
 // Get user profile
+// Get user profile
 router.get('/:userId', protect, async (req, res) => {
   try {
     const user = await User.findById(req.params.userId)
@@ -18,11 +19,31 @@ router.get('/:userId', protect, async (req, res) => {
       });
     }
 
-    // Get user's posts
-    const posts = await Post.find({ 
-      author: user._id,
-      isActive: true 
-    })
+    // Get current user for follow status
+    const currentUser = await User.findById(req.user.id);
+    
+    // Check if current user exists
+    if (!currentUser) {
+      return res.status(404).json({
+        success: false,
+        message: 'Current user not found'
+      });
+    }
+
+    const isFollowing = currentUser.following ? currentUser.following.includes(user._id) : false;
+    const isFollower = currentUser.followers ? currentUser.followers.includes(user._id) : false;
+
+    // Get user's posts (only public or if following)
+    let postsQuery = { author: user._id, isActive: true };
+    
+    // If account is private and not following and not self, show limited posts
+    if (user.privacySettings?.privateAccount && 
+        !isFollowing && 
+        req.user.id !== user._id.toString()) {
+      postsQuery = { author: user._id, isActive: true, _id: null }; // Return empty
+    }
+
+    const posts = await Post.find(postsQuery)
       .sort({ createdAt: -1 })
       .limit(10);
 
@@ -31,26 +52,48 @@ router.get('/:userId', protect, async (req, res) => {
       'pollOptions.votes.user': user._id
     }).countDocuments();
 
+    // Check for pending follow request
+    let pendingRequest = null;
+    try {
+      pendingRequest = await FollowRequest.findOne({
+        requester: req.user.id,
+        recipient: user._id,
+        status: 'pending'
+      });
+    } catch (err) {
+      console.log('FollowRequest model might not exist yet');
+    }
+
     res.status(200).json({
       success: true,
       user: {
         id: user._id,
         fullName: user.fullName,
-        email: user.privacySettings.showEmail ? user.email : undefined,
-        contactNumber: user.privacySettings.showContact ? user.contactNumber : undefined,
-        bio: user.bio,
+        email: user.privacySettings?.showEmail ? user.email : undefined,
+        contactNumber: user.privacySettings?.showContact ? user.contactNumber : undefined,
+        bio: user.bio || '',
         avatar: user.avatar,
         createdAt: user.createdAt,
+        isPrivate: user.privacySettings?.privateAccount || false,
+        followerCount: user.followerCount || 0,
+        followingCount: user.followingCount || 0,
+        notificationSettings: user.notificationSettings || {},
+        privacySettings: user.privacySettings || {},
         posts: posts,
         postCount: posts.length,
-        votesParticipated
+        votesParticipated,
+        // Follow relationship status
+        isFollowing,
+        isFollower,
+        followRequestPending: !!pendingRequest
       }
     });
   } catch (error) {
-    console.error(error);
+    console.error('Error fetching user profile:', error);
     res.status(500).json({
       success: false,
-      message: 'Error fetching user profile'
+      message: 'Error fetching user profile',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 });

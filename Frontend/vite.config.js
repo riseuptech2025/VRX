@@ -28,7 +28,11 @@ export default defineConfig({
       interval: 1000,
     },
     cors: {
-      origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
+      origin: [
+        'http://localhost:5173', 
+        'http://192.168.18.28:5173', 
+        'https://vrx.riseuptech.com.np'
+      ],
       credentials: true,
     },
     proxy: {
