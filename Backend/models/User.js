@@ -10,27 +10,44 @@ const userSchema = new mongoose.Schema({
   isEmailVerified: { type: Boolean, default: false },
   avatar: { type: String, default: null },
   bio: { type: String, maxLength: 500, default: '' },
+  
+  // NEW: Follow system fields
+  followers: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  }],
+  following: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  }],
+  followerCount: {
+    type: Number,
+    default: 0
+  },
+  followingCount: {
+    type: Number,
+    default: 0
+  },
+  
   notificationSettings: {
     emailNotifications: { type: Boolean, default: true },
     likeNotifications: { type: Boolean, default: true },
     commentNotifications: { type: Boolean, default: true },
-    voteNotifications: { type: Boolean, default: true }
+    voteNotifications: { type: Boolean, default: true },
+    // NEW: Follow notification setting
+    followNotifications: { type: Boolean, default: true }
   },
   privacySettings: {
     showEmail: { type: Boolean, default: false },
-    showContact: { type: Boolean, default: false }
+    showContact: { type: Boolean, default: false },
+    privateAccount: { type: Boolean, default: false }
   },
-  resetPasswordToken: { type: String, default: null },
-  resetPasswordExpire: { type: Date, default: null }
 }, { timestamps: true });
 
 // 🔹 Pre-save hook to hash password
 userSchema.pre('save', async function() {
   if (!this.isModified('password')) return;
-
-  // Optional: skip if already hashed
   if (this.password.startsWith('$2a$') || this.password.startsWith('$2b$')) return;
-
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
 });

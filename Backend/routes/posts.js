@@ -5,6 +5,7 @@ const { protect } = require('../middleware/auth');
 const { upload, bufferToBase64 } = require('../middleware/upload');
 const { uploadImage, uploadMultipleImages, deleteImage, getPublicIdFromUrl } = require('../services/cloudinaryService');
 const Post = require('../models/Post');
+const User = require('../models/User'); // ← THIS IS MISSING - ADD THIS LINE
 const Notification = require('../models/Notification');
 const axios = require('axios');
 const cheerio = require('cheerio');
@@ -63,7 +64,7 @@ const fetchLinkPreview = async (url) => {
 };
 
 // @route   GET /api/posts/feed
-// @desc    Get paginated feed posts
+// @desc    Get paginated feed posts from followed users
 // @access  Private
 router.get('/feed', protect, async (req, res) => {
   try {
@@ -73,14 +74,36 @@ router.get('/feed', protect, async (req, res) => {
 
     console.log(`📄 Fetching feed - Page: ${page}, Limit: ${limit}`);
 
-    const posts = await Post.find({ isActive: true })
+    // Get current user with following list
+    const currentUser = await User.findById(req.user.id);
+    
+    if (!currentUser) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    // Safely get following array
+    const following = currentUser.following || [];
+    
+    // Build query - show posts from followed users and own posts
+    const query = { 
+      isActive: true,
+      $or: [
+        { author: { $in: following } },
+        { author: req.user.id } // Include own posts
+      ]
+    };
+
+    const posts = await Post.find(query)
       .populate('author', 'fullName email avatar')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
       .lean();
 
-    const total = await Post.countDocuments({ isActive: true });
+    const total = await Post.countDocuments(query);
 
     // Calculate poll results for each post
     const postsWithResults = posts.map(post => {

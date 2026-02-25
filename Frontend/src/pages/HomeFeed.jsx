@@ -3,9 +3,8 @@ import { useAuth } from '../context/AuthContext';
 import axios from '../utils/axios';
 import PostCard from '../components/Posts/PostCard';
 import CreatePost from '../components/Posts/CreatePost';
-import Sidebar from '../components/Layout/Sidebar';
-import TrendingWidget from '../components/Widgets/TrendingWidget';
-import SuggestedUsers from '../components/Widgets/SuggestedUsers';
+import FriendSuggestions from '../components/Follow/FriendSuggestions';
+import FollowRequests from '../components/Follow/FollowRequests';
 import toast from 'react-hot-toast';
 
 const HomeFeed = () => {
@@ -64,60 +63,52 @@ const HomeFeed = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Sidebar />
-      
-      <div className="lg:ml-64">
-        <div className="container-custom py-6">
-          <div className="max-w-4xl mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2 space-y-6">
-                <div className="bg-gradient-to-r from-violet-500 to-purple-600 rounded-2xl p-6 text-white shadow-lg shadow-purple-200">
-                  <h1 className="text-2xl font-bold mb-2">
-                    Welcome back, {user?.fullName}! 
-                  </h1>
-                  <p className="opacity-90">
-                    Share your thoughts, create polls, and engage with the community.
-                  </p>
-                </div>
-
-                <CreatePost onPostCreated={handlePostCreated} />
-
-                <div className="space-y-4">
-                  {posts.map(post => (
-                    <PostCard
-                      key={post._id}
-                      post={post}
-                      onUpdate={handlePostUpdate}
-                    />
-                  ))}
-                </div>
-
-                {hasMore && (
-                  <div className="text-center mt-8">
-                    <button
-                      onClick={handleLoadMore}
-                      disabled={loading}
-                      className="px-6 py-2 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition disabled:opacity-50"
-                    >
-                      {loading ? 'Loading...' : 'Load More'}
-                    </button>
-                  </div>
-                )}
-
-                {!hasMore && posts.length > 0 && (
-                  <p className="text-center text-gray-500 mt-8">
-                    You&apos;ve reached the end!
-                  </p>
-                )}
-              </div>
-
-              <div className="hidden lg:block space-y-6">
-                <TrendingWidget />
-                <SuggestedUsers />
-              </div>
-            </div>
+    <div className="container-custom py-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-6 mb-6 text-white">
+            <h1 className="text-2xl font-bold mb-2">
+              Welcome back, {user?.fullName}! 👋
+            </h1>
+            <p className="opacity-90">
+              Share your thoughts, create polls, and engage with the community.
+            </p>
           </div>
+
+          <CreatePost onPostCreated={handlePostCreated} />
+
+          <div className="space-y-4 mt-6">
+            {posts.map(post => (
+              <PostCard
+                key={post._id}
+                post={post}
+                onUpdate={handlePostUpdate}
+              />
+            ))}
+          </div>
+
+          {hasMore && (
+            <div className="text-center mt-8">
+              <button
+                onClick={handleLoadMore}
+                disabled={loading}
+                className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition disabled:opacity-50"
+              >
+                {loading ? 'Loading...' : 'Load More'}
+              </button>
+            </div>
+          )}
+
+          {!hasMore && posts.length > 0 && (
+            <p className="text-center text-gray-500 mt-8">
+              You've reached the end! 🎉
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-6">
+          <FollowRequests />
+          <FriendSuggestions />
         </div>
       </div>
     </div>
