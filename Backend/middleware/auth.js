@@ -1,5 +1,14 @@
 const jwt = require('jsonwebtoken');
 
+// In-memory token blacklist (production: use Redis)
+const tokenBlacklist = new Set();
+
+const addTokenToBlacklist = (token) => {
+  if (token) tokenBlacklist.add(token);
+};
+
+const isBlacklisted = (token) => token && tokenBlacklist.has(token);
+
 const protect = async (req, res, next) => {
   try {
     let token;
@@ -12,6 +21,13 @@ const protect = async (req, res, next) => {
       return res.status(401).json({
         success: false,
         message: 'Not authorized to access this route'
+      });
+    }
+
+    if (isBlacklisted(token)) {
+      return res.status(401).json({
+        success: false,
+        message: 'Token has been revoked'
       });
     }
 
@@ -30,4 +46,4 @@ const protect = async (req, res, next) => {
   }
 };
 
-module.exports = { protect };
+module.exports = { protect, addTokenToBlacklist, isBlacklisted };

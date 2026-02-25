@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from '../utils/axios';
 import PostCard from '../components/Posts/PostCard';
+import Sidebar from '../components/Layout/Sidebar';
 import toast from 'react-hot-toast';
 
 const Profile = () => {
@@ -63,7 +64,7 @@ const Profile = () => {
   if (loading) {
     return (
       <div className="flex justify-center items-center min-h-screen">
-        <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-12 h-12 border-4 border-violet-600 border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
@@ -79,55 +80,66 @@ const Profile = () => {
   const isOwnProfile = currentUser?.id === userId;
 
   return (
-    <div className="container-custom py-6">
-      <div className="max-w-2xl mx-auto">
-        {/* Profile Header */}
-        <div className="bg-white rounded-xl shadow-sm overflow-hidden mb-6">
-          <div className="h-32 bg-gradient-to-r from-blue-500 to-purple-600"></div>
-          
-          <div className="px-6 pb-6">
-            <div className="flex justify-between items-start -mt-12">
-              <div className="flex items-end">
-                <div className="w-24 h-24 bg-white rounded-full p-1">
-                  <div className="w-full h-full bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center text-white text-3xl font-bold">
-                    {profile.fullName?.charAt(0) || 'U'}
+    <div className="min-h-screen bg-gray-50">
+      <Sidebar />
+      <div className="lg:ml-64">
+        <div className="container-custom py-6">
+          <div className="max-w-4xl mx-auto">
+          <div className="bg-white rounded-2xl shadow-sm overflow-hidden mb-6">
+            <div className="h-48 md:h-64 bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500 relative">
+              <div className="absolute inset-0 bg-black/10"></div>
+            </div>
+            
+            <div className="px-6 md:px-10 pb-8 -mt-16 relative">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div className="flex flex-col md:flex-row items-center md:items-end">
+                  <div className="w-28 h-28 md:w-32 md:h-32 bg-white rounded-2xl p-1 shadow-lg">
+                    <div className="w-full h-full bg-gradient-to-br from-violet-400 to-purple-500 rounded-xl flex items-center justify-center text-white text-4xl font-bold">
+                      {profile.fullName?.charAt(0) || 'U'}
+                    </div>
+                  </div>
+                  <div className="md:ml-6 md:mb-2 text-center md:text-left">
+                    <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+                      {profile.fullName}
+                    </h1>
+                    <p className="text-gray-600">
+                      Member since {new Date(profile.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                    </p>
                   </div>
                 </div>
-                <div className="ml-4 mb-2">
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    {profile.fullName}
-                  </h1>
-                  <p className="text-gray-600">
-                    Member since {new Date(profile.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-                  </p>
+                
+                {isOwnProfile && !isEditing && (
+                  <button
+                    onClick={() => setIsEditing(true)}
+                    className="px-6 py-2.5 bg-violet-600 text-white rounded-xl hover:bg-violet-700 transition shadow-lg shadow-violet-200 font-medium"
+                  >
+                    Edit Profile
+                  </button>
+                )}
+              </div>
+
+              {profile.bio && (
+                <p className="mt-6 text-gray-700 text-center md:text-left max-w-2xl">{profile.bio}</p>
+              )}
+
+              <div className="flex flex-wrap justify-center md:justify-start gap-8 mt-8 py-6 bg-gray-50 rounded-2xl">
+                <div className="text-center">
+                  <span className="block text-2xl font-bold text-gray-900">{profile.postCount || 0}</span>
+                  <span className="text-sm text-gray-500 font-medium">Posts</span>
+                </div>
+                <div className="text-center">
+                  <span className="block text-2xl font-bold text-gray-900">{profile.followersCount || 0}</span>
+                  <span className="text-sm text-gray-500 font-medium">Followers</span>
+                </div>
+                <div className="text-center">
+                  <span className="block text-2xl font-bold text-gray-900">{profile.followingCount || 0}</span>
+                  <span className="text-sm text-gray-500 font-medium">Following</span>
+                </div>
+                <div className="text-center">
+                  <span className="block text-2xl font-bold text-gray-900">{profile.votesParticipated || 0}</span>
+                  <span className="text-sm text-gray-500 font-medium">Votes</span>
                 </div>
               </div>
-              
-              {isOwnProfile && !isEditing && (
-                <button
-                  onClick={() => setIsEditing(true)}
-                  className="mt-4 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition"
-                >
-                  Edit Profile
-                </button>
-              )}
-            </div>
-
-            {profile.bio && (
-              <p className="mt-4 text-gray-700">{profile.bio}</p>
-            )}
-
-            {/* Profile Stats */}
-            <div className="flex space-x-6 mt-6 pt-6 border-t">
-              <div>
-                <span className="text-2xl font-bold text-gray-900">{profile.postCount || 0}</span>
-                <span className="text-gray-600 ml-2">Posts</span>
-              </div>
-              <div>
-                <span className="text-2xl font-bold text-gray-900">{profile.votesParticipated || 0}</span>
-                <span className="text-gray-600 ml-2">Votes</span>
-              </div>
-            </div>
 
             {/* Contact Info (if visible) */}
             {(profile.email || profile.contactNumber) && (
@@ -153,10 +165,9 @@ const Profile = () => {
           </div>
         </div>
 
-        {/* Edit Profile Modal */}
         {isEditing && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
+            <div className="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-xl">
               <h2 className="text-xl font-bold mb-4">Edit Profile</h2>
               
               <form onSubmit={handleEditSubmit}>
@@ -189,14 +200,14 @@ const Profile = () => {
                   <div className="flex space-x-3 pt-4">
                     <button
                       type="submit"
-                      className="flex-1 btn-primary"
+                      className="flex-1 px-4 py-2 bg-violet-600 text-white rounded-xl hover:bg-violet-700 transition font-medium"
                     >
                       Save Changes
                     </button>
                     <button
                       type="button"
                       onClick={() => setIsEditing(false)}
-                      className="flex-1 btn-secondary"
+                      className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition font-medium"
                     >
                       Cancel
                     </button>
@@ -207,7 +218,6 @@ const Profile = () => {
           </div>
         )}
 
-        {/* User's Posts */}
         <div className="mt-6">
           <h2 className="text-xl font-bold text-gray-900 mb-4">Posts</h2>
           
@@ -222,12 +232,14 @@ const Profile = () => {
               ))}
             </div>
           ) : (
-            <div className="bg-white rounded-xl shadow-sm p-8 text-center">
+            <div className="bg-white rounded-2xl shadow-sm p-8 text-center">
               <p className="text-gray-600">No posts yet</p>
             </div>
           )}
         </div>
       </div>
+    </div>
+    </div>
     </div>
   );
 };

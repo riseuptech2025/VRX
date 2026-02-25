@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Layout/Navbar';
+import ErrorBoundary from './components/ErrorBoundary';
 import SplashScreen from './pages/SplashScreen';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
@@ -9,6 +10,9 @@ import HomeFeed from './pages/HomeFeed';
 import Notifications from './pages/Notifications';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
+import NotFound from './pages/NotFound';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import { useEffect, useState } from 'react';
 
 const ProtectedRoute = ({ children }) => {
@@ -77,6 +81,16 @@ function AppContent() {
             <VerifyOTP />
           </PublicRoute>
         } />
+        <Route path="/forgot-password" element={
+          <PublicRoute>
+            <ForgotPassword />
+          </PublicRoute>
+        } />
+        <Route path="/reset-password" element={
+          <PublicRoute>
+            <ResetPassword />
+          </PublicRoute>
+        } />
         
         {/* Protected Routes */}
         <Route
@@ -112,8 +126,7 @@ function AppContent() {
           }
         />
         
-        {/* Catch all route */}
-        <Route path="*" element={<Navigate to="/" />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </div>
   );
@@ -121,8 +134,10 @@ function AppContent() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

@@ -189,16 +189,15 @@ const CreatePost = ({ onPostCreated }) => {
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
+    <div className="bg-white/80 backdrop-blur-md border border-white/20 rounded-2xl shadow-lg shadow-purple-100/50 p-6 mb-6">
       <form onSubmit={handleSubmit}>
-        {/* Post Type Selector */}
-        <div className="flex space-x-2 mb-4">
+        <div className="flex space-x-2 mb-4 overflow-x-auto pb-2">
           <button
             type="button"
             onClick={() => setPostType('text')}
-            className={`flex-1 py-2 px-4 rounded-lg transition ${
+            className={`flex-1 py-2 px-4 rounded-xl transition whitespace-nowrap ${
               postType === 'text'
-                ? 'bg-blue-600 text-white'
+                ? 'bg-violet-600 text-white shadow-lg shadow-violet-200'
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
@@ -207,9 +206,9 @@ const CreatePost = ({ onPostCreated }) => {
           <button
             type="button"
             onClick={() => setPostType('media')}
-            className={`flex-1 py-2 px-4 rounded-lg transition ${
+            className={`flex-1 py-2 px-4 rounded-xl transition whitespace-nowrap ${
               postType === 'media'
-                ? 'bg-blue-600 text-white'
+                ? 'bg-violet-600 text-white shadow-lg shadow-violet-200'
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
@@ -218,9 +217,9 @@ const CreatePost = ({ onPostCreated }) => {
           <button
             type="button"
             onClick={() => setPostType('link')}
-            className={`flex-1 py-2 px-4 rounded-lg transition ${
+            className={`flex-1 py-2 px-4 rounded-xl transition whitespace-nowrap ${
               postType === 'link'
-                ? 'bg-blue-600 text-white'
+                ? 'bg-violet-600 text-white shadow-lg shadow-violet-200'
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
@@ -229,9 +228,9 @@ const CreatePost = ({ onPostCreated }) => {
           <button
             type="button"
             onClick={() => setPostType('poll')}
-            className={`flex-1 py-2 px-4 rounded-lg transition ${
+            className={`flex-1 py-2 px-4 rounded-xl transition whitespace-nowrap ${
               postType === 'poll'
-                ? 'bg-blue-600 text-white'
+                ? 'bg-violet-600 text-white shadow-lg shadow-violet-200'
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
@@ -251,7 +250,7 @@ const CreatePost = ({ onPostCreated }) => {
                 ? "Write a caption..." 
                 : "What's on your mind?"
             }
-            className="w-full p-4 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none resize-none"
+            className="w-full p-4 border border-gray-200 rounded-xl focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none resize-none"
             rows="3"
             maxLength="5000"
           />
@@ -442,7 +441,7 @@ const CreatePost = ({ onPostCreated }) => {
                     <button
                       type="button"
                       onClick={() => pollImageInputs.current[index]?.click()}
-                      className="text-sm text-blue-600 hover:text-blue-700 flex items-center"
+                      className="text-sm text-violet-600 hover:text-violet-700 flex items-center"
                     >
                       <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -474,7 +473,7 @@ const CreatePost = ({ onPostCreated }) => {
           <button
             type="submit"
             disabled={isLoading}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center"
+            className="px-6 py-2 bg-violet-600 text-white rounded-xl hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center shadow-lg shadow-violet-200"
           >
             {isLoading ? (
               <>

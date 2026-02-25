@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const express = require('express');
 const router = express.Router();
 const { body, validationResult } = require('express-validator');
@@ -6,9 +7,12 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const TempUser = require('../models/TempUser');
 const Notification = require('../models/Notification');
-const { sendOTPEmail, sendWelcomeEmail } = require('../services/emailService');
+const { sendOTPEmail, sendWelcomeEmail, sendResetPasswordEmail } = require('../services/emailService');
 const generateOTP = require('../utils/generateOTP');
-const { protect } = require('../middleware/auth');
+const { protect, addTokenToBlacklist } = require('../middleware/auth');
+const { authRateLimit } = require('../middleware/rateLimit');
+
+router.use(authRateLimit);
 
 // @route   POST /api/auth/register
 // @desc    Register user & send OTP
@@ -17,7 +21,15 @@ router.post('/register', [
   body('fullName').notEmpty().withMessage('Full name is required').trim(),
   body('email').isEmail().withMessage('Please enter a valid email').normalizeEmail(),
   body('contactNumber').notEmpty().withMessage('Contact number is required'),
-  body('dateOfBirth').isISO8601().withMessage('Valid date of birth is required'),
+  body('dateOfBirth')
+    .custom((value) => {
+      if (!value) return false;
+      const dateOnly = /^\d{4}-\d{2}-\d{2}$/;
+      if (dateOnly.test(value)) return true;
+      const d = new Date(value);
+      return !isNaN(d.getTime());
+    })
+    .withMessage('Valid date of birth is required'),
   body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
   body('confirmPassword').custom((value, { req }) => {
     if (value !== req.body.password) {
@@ -29,9 +41,11 @@ router.post('/register', [
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).json({ 
-        success: false, 
-        errors: errors.array() 
+      const errArray = errors.array();
+      return res.status(400).json({
+        success: false,
+        message: errArray[0]?.msg || 'Validation failed',
+        errors: errArray
       });
     }
 
@@ -102,9 +116,11 @@ router.post('/verify-otp', [
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).json({ 
-        success: false, 
-        errors: errors.array() 
+      const errArray = errors.array();
+      return res.status(400).json({
+        success: false,
+        message: errArray[0]?.msg || 'Validation failed',
+        errors: errArray
       });
     }
 
@@ -221,9 +237,11 @@ router.post('/resend-otp', [
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).json({ 
-        success: false, 
-        errors: errors.array() 
+      const errArray = errors.array();
+      return res.status(400).json({
+        success: false,
+        message: errArray[0]?.msg || 'Validation failed',
+        errors: errArray
       });
     }
 
@@ -276,9 +294,11 @@ router.post('/login', [
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).json({ 
-        success: false, 
-        errors: errors.array() 
+      const errArray = errors.array();
+      return res.status(400).json({
+        success: false,
+        message: errArray[0]?.msg || 'Validation failed',
+        errors: errArray
       });
     }
 
@@ -360,6 +380,97 @@ router.get('/me', protect, async (req, res) => {
       message: 'Error fetching user'
     });
   }
+});
+
+// @route   POST /api/auth/forgot-password
+// @desc    Request password reset email
+// @access  Public
+router.post('/forgot-password', [
+  body('email').isEmail().withMessage('Valid email is required').normalizeEmail()
+], async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      const errArray = errors.array();
+      return res.status(400).json({
+        success: false,
+        message: errArray[0]?.msg || 'Validation failed',
+        errors: errArray
+      });
+    }
+    const user = await User.findOne({ email: req.body.email });
+    if (user) {
+      const token = crypto.randomBytes(32).toString('hex');
+      user.resetPasswordToken = token;
+      user.resetPasswordExpire = new Date(Date.now() + 60 * 60 * 1000);
+      await user.save({ validateBeforeSave: false });
+      const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/reset-password?token=${token}`;
+      try {
+        await sendResetPasswordEmail(user.email, resetUrl);
+      } catch (emailErr) {
+        user.resetPasswordToken = undefined;
+        user.resetPasswordExpire = undefined;
+        await user.save({ validateBeforeSave: false });
+        return res.status(500).json({ success: false, message: 'Email could not be sent' });
+      }
+    }
+    res.status(200).json({
+      success: true,
+      message: 'If an account exists with that email, you will receive password reset instructions.'
+    });
+  } catch (error) {
+    console.error('Forgot password error:', error);
+    res.status(500).json({ success: false, message: 'Error processing request' });
+  }
+});
+
+// @route   POST /api/auth/reset-password
+// @desc    Reset password with token
+// @access  Public
+router.post('/reset-password', [
+  body('token').notEmpty().withMessage('Reset token is required'),
+  body('newPassword').isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
+  body('confirmPassword').custom((value, { req }) => {
+    if (value !== req.body.newPassword) throw new Error('Passwords do not match');
+    return true;
+  })
+], async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      const errArray = errors.array();
+      return res.status(400).json({
+        success: false,
+        message: errArray[0]?.msg || 'Validation failed',
+        errors: errArray
+      });
+    }
+    const user = await User.findOne({
+      resetPasswordToken: req.body.token,
+      resetPasswordExpire: { $gt: new Date() }
+    });
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'Invalid or expired reset token' });
+    }
+    user.password = req.body.newPassword;
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpire = undefined;
+    await user.save();
+    res.status(200).json({ success: true, message: 'Password reset successful' });
+  } catch (error) {
+    console.error('Reset password error:', error);
+    res.status(500).json({ success: false, message: 'Error resetting password' });
+  }
+});
+
+// @route   POST /api/auth/logout
+// @desc    Logout and invalidate token
+// @access  Private
+router.post('/logout', protect, (req, res) => {
+  const authHeader = req.headers.authorization;
+  const token = authHeader && authHeader.startsWith('Bearer') ? authHeader.split(' ')[1] : null;
+  addTokenToBlacklist(token);
+  res.status(200).json({ success: true, message: 'Logged out successfully' });
 });
 
 module.exports = router;

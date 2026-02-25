@@ -104,14 +104,13 @@ const PostCard = ({ post, onUpdate }) => {
 
   return (
     <>
-      <div className="bg-white rounded-xl shadow-sm hover:shadow-md transition p-6 mb-4">
-        {/* Post Header */}
+      <div className="bg-white rounded-2xl shadow-sm hover:shadow-md transition p-6 mb-4">
         <div className="flex items-center mb-4">
-          <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center text-white font-semibold">
+          <div className="w-10 h-10 bg-gradient-to-br from-violet-400 to-purple-500 rounded-full flex items-center justify-center text-white font-semibold">
             {post.author?.fullName?.charAt(0) || 'U'}
           </div>
           <div className="ml-3">
-            <Link to={`/profile/${post.author?._id}`} className="font-semibold hover:text-blue-600">
+            <Link to={`/profile/${post.author?._id}`} className="font-semibold hover:text-violet-600">
               {post.author?.fullName}
             </Link>
             <p className="text-xs text-gray-500">
@@ -143,9 +142,9 @@ const PostCard = ({ post, onUpdate }) => {
                 <img
                   src={media.url}
                   alt={`Post media ${index + 1}`}
-                  className="w-full h-48 object-cover rounded-lg"
+                        className="w-full h-48 object-cover rounded-xl"
                 />
-                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition rounded-lg" />
+                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition rounded-xl" />
               </div>
             ))}
           </div>
@@ -217,7 +216,7 @@ const PostCard = ({ post, onUpdate }) => {
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2">
                         <div
-                          className="bg-blue-600 h-2 rounded-full transition-all duration-500"
+                          className="bg-violet-600 h-2 rounded-full transition-all duration-500"
                           style={{ width: `${option.percentage}%` }}
                         />
                       </div>
@@ -232,10 +231,10 @@ const PostCard = ({ post, onUpdate }) => {
                   key={index}
                   onClick={() => handleVote(index)}
                   disabled={hasUserVoted()}
-                  className={`w-full flex items-center space-x-3 p-3 rounded-lg border transition ${
+                  className={`w-full flex items-center space-x-3 p-3 rounded-xl border transition ${
                     hasUserVoted()
                       ? 'bg-gray-50 border-gray-200 cursor-not-allowed'
-                      : 'hover:bg-blue-50 hover:border-blue-300 border-gray-200'
+                      : 'hover:bg-violet-50 hover:border-violet-300 border-gray-200'
                   }`}
                 >
                   {option.image && (
@@ -274,7 +273,7 @@ const PostCard = ({ post, onUpdate }) => {
 
           <button
             onClick={() => setShowComments(!showComments)}
-            className="flex items-center space-x-2 px-4 py-2 rounded-lg text-gray-600 hover:text-blue-600 transition"
+            className="flex items-center space-x-2 px-4 py-2 rounded-xl text-gray-600 hover:text-violet-600 transition"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
@@ -304,7 +303,7 @@ const PostCard = ({ post, onUpdate }) => {
               <button
                 type="submit"
                 disabled={!comment.trim() || isSubmittingComment}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                className="px-4 py-2 bg-violet-600 text-white rounded-xl hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm shadow-lg shadow-violet-200"
               >
                 {isSubmittingComment ? 'Posting...' : 'Post'}
               </button>

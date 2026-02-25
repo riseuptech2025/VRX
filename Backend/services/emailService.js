@@ -31,6 +31,25 @@ const sendOTPEmail = async (email, otp) => {
   return await transporter.sendMail(mailOptions);
 };
 
+const sendResetPasswordEmail = async (email, resetUrl) => {
+  const mailOptions = {
+    from: `"Social Platform" <${process.env.EMAIL_USER}>`,
+    to: email,
+    subject: 'Reset Your Password',
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #333;">Password Reset</h2>
+        <p>You requested a password reset. Click the link below to set a new password:</p>
+        <a href="${resetUrl}" style="display: inline-block; background: #007bff; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; margin-top: 20px;">
+          Reset Password
+        </a>
+        <p style="margin-top: 20px; color: #666;">This link expires in 1 hour. If you didn't request this, please ignore this email.</p>
+      </div>
+    `
+  };
+  return await transporter.sendMail(mailOptions);
+};
+
 const sendWelcomeEmail = async (email, name) => {
   const mailOptions = {
     from: `"Social Platform" <${process.env.EMAIL_USER}>`,
@@ -53,5 +72,6 @@ const sendWelcomeEmail = async (email, name) => {
 
 module.exports = {
   sendOTPEmail,
-  sendWelcomeEmail
+  sendWelcomeEmail,
+  sendResetPasswordEmail
 };

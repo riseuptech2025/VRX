@@ -19,7 +19,9 @@ const userSchema = new mongoose.Schema({
   privacySettings: {
     showEmail: { type: Boolean, default: false },
     showContact: { type: Boolean, default: false }
-  }
+  },
+  resetPasswordToken: { type: String, default: null },
+  resetPasswordExpire: { type: Date, default: null }
 }, { timestamps: true });
 
 // 🔹 Pre-save hook to hash password

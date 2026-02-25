@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import dns from 'node:dns';
 import tailwindcss from '@tailwindcss/vite'
+import path from 'path';
 
 // Fix for localhost resolution order (Node.js v17+)
 dns.setDefaultResultOrder('verbatim');
@@ -11,6 +12,11 @@ export default defineConfig({
     react(),
     tailwindcss()
   ],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
   server: {
     port: 5173,
     strictPort: true, // Exit if port is already in use
@@ -28,7 +34,11 @@ export default defineConfig({
       interval: 1000,
     },
     cors: {
-      origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
+      origin: [
+        'http://localhost:5173',
+        'http://192.168.18.28:5173',
+        'https://vrx.riseuptech.com.np'
+      ],
       credentials: true,
     },
     proxy: {

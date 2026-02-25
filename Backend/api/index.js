@@ -6,7 +6,15 @@ const dotenv = require('dotenv');
 // Load env vars
 dotenv.config();
 
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  console.error('JWT_SECRET is required and must be at least 32 characters');
+  process.exit(1);
+}
+
+const helmet = require('helmet');
 const app = express();
+
+app.use(helmet());
 
 // CORS configuration
 const corsOptions = {
@@ -32,26 +40,26 @@ const connectDB = async () => {
     if (!process.env.MONGODB_URI) {
       throw new Error('MONGODB_URI is not defined in environment variables');
     }
-    
+
     console.log('🔄 Connecting to MongoDB...');
-    
+
     const conn = await mongoose.connect(process.env.MONGODB_URI, {
-    //   useNewUrlParser: true,
-    //   useUnifiedTopology: true,
+      //   useNewUrlParser: true,
+      //   useUnifiedTopology: true,
     });
-    
+
     console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
     console.log(`📊 Database: ${conn.connection.name}`);
-    
+
     return conn;
   } catch (error) {
     console.error('❌ MongoDB connection error:', error.message);
-    process.exit(1);
+    // process.exit(1); 
   }
 };
 
 // Connect to database
-connectDB();
+// connectDB();
 
 // Routes
 try {
@@ -101,10 +109,10 @@ app.use((req, res) => {
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error('❌ Server error:', err.stack);
-  
+
   const status = err.status || 500;
   const message = err.message || 'Internal server error';
-  
+
   res.status(status).json({
     success: false,
     message: message,
@@ -115,7 +123,7 @@ app.use((err, req, res, next) => {
 // For local development
 if (process.env.NODE_ENV !== 'production') {
   const PORT = process.env.PORT || 3000;
-  
+
   // Ensure we don't try to listen on a port in serverless environment
   if (require.main === module) {
     const server = app.listen(PORT, () => {

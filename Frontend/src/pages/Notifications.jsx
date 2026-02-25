@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import axios from '../utils/axios';
 import { formatDistanceToNow } from 'date-fns';
+import Sidebar from '../components/Layout/Sidebar';
 import toast from 'react-hot-toast';
 
 const Notifications = () => {
@@ -76,42 +77,43 @@ const Notifications = () => {
   if (loading) {
     return (
       <div className="flex justify-center items-center min-h-screen">
-        <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-12 h-12 border-4 border-violet-600 border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
-    <div className="container-custom py-6">
-      <div className="max-w-2xl mx-auto">
-        {/* Header */}
-        <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
-              <p className="text-gray-600 mt-1">
-                You have {unreadCount} unread notification{unreadCount !== 1 ? 's' : ''}
-              </p>
+    <div className="min-h-screen bg-gray-50">
+      <Sidebar />
+      <div className="lg:ml-64">
+        <div className="container-custom py-6">
+          <div className="max-w-2xl mx-auto">
+            <div className="bg-white rounded-2xl shadow-sm p-6 mb-6">
+              <div className="flex justify-between items-center">
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
+                  <p className="text-gray-600 mt-1">
+                    You have {unreadCount} unread notification{unreadCount !== 1 ? 's' : ''}
+                  </p>
+                </div>
+                {unreadCount > 0 && (
+                  <button
+                    onClick={markAllAsRead}
+                    className="text-violet-600 hover:text-violet-700 text-sm font-medium"
+                  >
+                    Mark all as read
+                  </button>
+                )}
+              </div>
             </div>
-            {unreadCount > 0 && (
-              <button
-                onClick={markAllAsRead}
-                className="text-blue-600 hover:text-blue-700 text-sm font-medium"
-              >
-                Mark all as read
-              </button>
-            )}
-          </div>
-        </div>
 
-        {/* Notifications List */}
-        {notifications.length > 0 ? (
+            {notifications.length > 0 ? (
           <div className="space-y-3">
             {notifications.map((notification) => (
               <div
                 key={notification._id}
-                className={`bg-white rounded-xl shadow-sm p-4 transition hover:shadow-md ${
-                  !notification.isRead ? 'border-l-4 border-blue-500' : ''
+                className={`bg-white rounded-2xl shadow-sm p-4 transition hover:shadow-md ${
+                  !notification.isRead ? 'border-l-4 border-violet-500' : ''
                 }`}
                 onClick={() => !notification.isRead && markAsRead(notification._id)}
               >
@@ -125,7 +127,7 @@ const Notifications = () => {
                         {notification.sender && (
                           <Link
                             to={`/profile/${notification.sender._id}`}
-                            className="font-semibold hover:text-blue-600"
+                            className="font-semibold hover:text-violet-600"
                             onClick={(e) => e.stopPropagation()}
                           >
                             {notification.sender.fullName}
@@ -144,7 +146,7 @@ const Notifications = () => {
                         </p>
                       </div>
                       {!notification.isRead && (
-                        <span className="w-2 h-2 bg-blue-600 rounded-full"></span>
+                        <span className="w-2 h-2 bg-violet-600 rounded-full"></span>
                       )}
                     </div>
                   </div>
@@ -153,7 +155,7 @@ const Notifications = () => {
             ))}
           </div>
         ) : (
-          <div className="bg-white rounded-xl shadow-sm p-12 text-center">
+          <div className="bg-white rounded-2xl shadow-sm p-12 text-center">
             <div className="text-6xl mb-4">📬</div>
             <h3 className="text-xl font-semibold text-gray-900 mb-2">
               No notifications yet
@@ -162,7 +164,9 @@ const Notifications = () => {
               When you get notifications, they'll appear here
             </p>
           </div>
-        )}
+          )}
+          </div>
+        </div>
       </div>
     </div>
   );

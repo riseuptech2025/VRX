@@ -68,7 +68,8 @@ export const AuthProvider = ({ children }) => {
       return { success: true };
     } catch (error) {
       console.error('Login error:', error);
-      const errorMessage = error.response?.data?.message || 'Login failed';
+      const data = error.response?.data;
+      const errorMessage = data?.errors?.[0]?.msg || data?.message || 'Login failed';
       toast.error(errorMessage);
       return { success: false, error: errorMessage };
     }
@@ -81,7 +82,8 @@ export const AuthProvider = ({ children }) => {
       return { success: true, email: userData.email };
     } catch (error) {
       console.error('Registration error:', error);
-      const errorMessage = error.response?.data?.message || 'Registration failed';
+      const data = error.response?.data;
+      const errorMessage = data?.errors?.[0]?.msg || data?.message || 'Registration failed';
       toast.error(errorMessage);
       return { success: false, error: errorMessage };
     }
@@ -125,22 +127,27 @@ export const AuthProvider = ({ children }) => {
       return { success: true };
     } catch (error) {
       console.error('Resend OTP error:', error);
-      toast.error('Failed to resend OTP');
+      const data = error.response?.data;
+      const errorMessage = data?.errors?.[0]?.msg || data?.message || 'Failed to resend OTP';
+      toast.error(errorMessage);
       return { success: false };
     }
   };
 
-  const logout = () => {
-    // Remove token from localStorage
+  const logout = async () => {
+    try {
+      if (token) {
+        await axios.post(`${import.meta.env.VITE_API_URL}/auth/logout`, {}, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+      }
+    } catch {
+      // Ignore 401/network so logout still clears local state
+    }
     localStorage.removeItem('token');
-    
-    // Remove Authorization header
     delete axios.defaults.headers.common['Authorization'];
-    
-    // Clear state
     setToken(null);
     setUser(null);
-    
     toast.success('Logged out successfully');
   };
 
@@ -152,6 +159,7 @@ export const AuthProvider = ({ children }) => {
     verifyOTP,
     resendOTP,
     logout,
+    getUserId: () => user?._id || user?.id,
     isAuthenticated: !!user && !!token
   };
 
